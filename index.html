@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es" data-theme="gold">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#d6a84a" />
+  <meta name="description" content="404 Radio Studio v2.0.10: radio web premium con buscador online, Control Center, favoritos, cola, historial, estadísticas, skins, temporizador, PWA y modo focus para GitHub Pages." />
+  <meta name="application-name" content="404 Radio Studio" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="404 Radio" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>404 Radio Studio v2.0.10</title>
+  <!-- El manifest se inserta desde app.js solo en http/https para evitar errores CORS al probar con file:// -->
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#explorer">Saltar al buscador</a>
+  <div class="noise" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="404 Radio Studio inicio">
+        <span class="brand-mark">404</span>
+        <span>
+          <strong>Radio Studio</strong>
+          <small>v2.0.10 Control Center</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#explorer">Explorar</a>
+        <a href="#library">Biblioteca</a>
+        <a href="#studio">Studio</a>
+        <a href="#help">Ayuda</a>
+      </nav>
+
+      <button class="ghost-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Abrir menú">☰</button>
+    </header>
+
+    <nav id="mobileNav" class="mobile-nav" aria-label="Navegación móvil" hidden>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#explorer">Explorar</a>
+      <a href="#library">Biblioteca</a>
+      <a href="#studio">Studio</a>
+      <a href="#help">Ayuda</a>
+    </nav>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow">GitHub Pages · Sin backend · 100% navegador</p>
+          <h1>Radio online compatible con móvil y empresa.</h1>
+          <p>Busca emisoras reales, guarda favoritas, crea cola, cambia skins premium y usa un modo de compatibilidad que prioriza streams HTTPS/MP3 para móvil, tablet y equipos corporativos.</p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#explorer">Buscar emisoras</a>
+            <button class="secondary-btn" id="randomStationBtn" type="button">Sorpréndeme</button>
+            <button class="ghost-btn" id="nextQueueBtn" type="button">Siguiente cola</button>
+          </div>
+        </div>
+
+        <aside class="player-card" aria-label="Reproductor principal">
+          <div class="signal-row">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="playerState" aria-live="polite">Listo para emitir</span>
+          </div>
+          <div class="station-identity">
+            <img id="stationLogo" src="assets/icon.svg" alt="Logo de la emisora" />
+            <div>
+              <h2 id="stationName">404 Radio Studio</h2>
+              <p id="stationMeta">Selecciona una emisora para empezar</p>
+            </div>
+          </div>
+          <audio id="audio" preload="none"></audio>
+          <div class="controls">
+            <button id="playPauseBtn" class="round-btn" type="button" aria-label="Reproducir">▶</button>
+            <button id="favBtn" class="ghost-btn" type="button" aria-pressed="false">☆ Favorito</button>
+            <button id="queueCurrentBtn" class="ghost-btn" type="button">+ Cola</button>
+            <button id="shareBtn" class="ghost-btn" type="button">Compartir</button>
+          </div>
+          <label class="volume-control">Volumen
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
+          </label>
+          <canvas id="visualizer" width="760" height="150" role="img" aria-label="Visualizador decorativo de señal, sin analizar streams externos"></canvas>
+        </aside>
+      </section>
+
+      <section id="dashboard" class="dashboard-grid" aria-label="Dashboard y centro de control">
+        <article class="metric-card">
+          <strong id="favCount">0</strong>
+          <span>favoritas</span>
+        </article>
+        <article class="metric-card">
+          <strong id="historyCount">0</strong>
+          <span>historial</span>
+        </article>
+        <article class="metric-card">
+          <strong id="queueCount">0</strong>
+          <span>en cola</span>
+        </article>
+        <article class="metric-card">
+          <strong id="listenTime">0m</strong>
+          <span>escucha total</span>
+        </article>
+        <article class="metric-card">
+          <strong id="topCountry">—</strong>
+          <span>país dominante</span>
+        </article>
+        <article class="metric-card">
+          <strong id="activeSkin">Gold</strong>
+          <span>skin activa</span>
+        </article>
+      </section>
+
+      <section class="control-center panel" aria-label="Control Center">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Control Center</p>
+            <h2>Estado técnico del stream</h2>
+          </div>
+          <span class="status-pill" id="connectionStatus">Online</span>
+        </div>
+        <div class="control-grid">
+          <div>
+            <small>Calidad</small>
+            <strong id="streamQuality">Sin señal</strong>
+          </div>
+          <div>
+            <small>Códec</small>
+            <strong id="codecStat">—</strong>
+          </div>
+          <div>
+            <small>Bitrate</small>
+            <strong id="bitrateStat">—</strong>
+          </div>
+          <div>
+            <small>Fuente</small>
+            <strong id="sourceStat">Local fallback</strong>
+          </div>
+          <div>
+            <small>Atajos</small>
+            <strong>Espacio · F · N</strong>
+          </div>
+          <div>
+            <small>Privacidad</small>
+            <strong>LocalStorage</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="explorer">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Radio Explorer</p>
+            <h2>Busca emisoras online</h2>
+          </div>
+          <button id="resetBtn" class="ghost-btn" type="button">Reset / empezar de cero</button>
+        </div>
+
+        <form id="searchForm" class="search-grid" role="search">
+          <label>Buscar
+            <input id="searchInput" type="search" placeholder="Ej: ambient, rock, news, synthwave..." autocomplete="off" />
+          </label>
+          <label>País
+            <select id="countrySelect">
+              <option value="">Todos los países</option>
+              <option value="Spain">España</option>
+              <option value="United States">Estados Unidos</option>
+              <option value="United Kingdom">Reino Unido</option>
+              <option value="France">Francia</option>
+              <option value="Germany">Alemania</option>
+              <option value="Italy">Italia</option>
+              <option value="Japan">Japón</option>
+              <option value="Mexico">México</option>
+              <option value="Argentina">Argentina</option>
+              <option value="Brazil">Brasil</option>
+              <option value="Portugal">Portugal</option>
+            </select>
+          </label>
+          <label>Tipo
+            <select id="tagSelect">
+              <option value="">Todo</option>
+              <option value="ambient">Ambient</option>
+              <option value="classical">Clásica</option>
+              <option value="electronic">Electronic</option>
+              <option value="jazz">Jazz</option>
+              <option value="lofi">LoFi</option>
+              <option value="news">Noticias</option>
+              <option value="rock">Rock</option>
+              <option value="synthwave">Synthwave</option>
+              <option value="80s">80s</option>
+            </select>
+          </label>
+          <button class="primary-btn" type="submit">Buscar</button>
+        </form>
+
+        <div class="quick-zone">
+          <div>
+            <h3>Smart Discover</h3>
+            <div class="quick-tags" aria-label="Búsquedas rápidas">
+              <button data-preset="focus" type="button">Trabajo</button>
+              <button data-preset="night" type="button">Noche</button>
+              <button data-preset="horror" type="button">Terror 404</button>
+              <button data-preset="news" type="button">Noticias</button>
+              <button data-preset="jazz" type="button">Jazz</button>
+              <button data-preset="classic" type="button">Clásica</button>
+              <button data-preset="synthwave" type="button">Synthwave</button>
+              <button data-preset="random" type="button">Aleatoria</button>
+            </div>
+          </div>
+          <div>
+            <h3>Mapa rápido</h3>
+            <div class="country-chips" aria-label="Explorar por país">
+              <button data-country="Spain" type="button">España</button>
+              <button data-country="United States" type="button">USA</button>
+              <button data-country="United Kingdom" type="button">UK</button>
+              <button data-country="France" type="button">Francia</button>
+              <button data-country="Germany" type="button">Alemania</button>
+              <button data-country="Japan" type="button">Japón</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="status" class="status" role="status" aria-live="polite">Pulsa buscar o elige una emisora recomendada.</div>
+        <div id="stationGrid" class="station-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="library-grid" id="library">
+        <article class="panel">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Biblioteca local</p>
+              <h2>Favoritos</h2>
+            </div>
+            <button id="clearFavsBtn" class="ghost-btn" type="button" aria-label="Vaciar favoritos">Vaciar</button>
+          </div>
+          <div class="filter-row" aria-label="Filtros de favoritos">
+            <button data-fav-filter="all" type="button" aria-pressed="true">Todo</button>
+            <button data-fav-filter="work" type="button" aria-pressed="false">Trabajo</button>
+            <button data-fav-filter="night" type="button" aria-pressed="false">Noche</button>
+            <button data-fav-filter="news" type="button" aria-pressed="false">Noticias</button>
+          </div>
+          <div id="favoritesList" class="list-stack empty-state">Aún no hay favoritos.</div>
+        </article>
+
+        <article class="panel">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Próxima reproducción</p>
+              <h2>Cola</h2>
+            </div>
+            <button id="clearQueueBtn" class="ghost-btn" type="button" aria-label="Vaciar cola">Vaciar</button>
+          </div>
+          <div id="queueList" class="list-stack empty-state">La cola está vacía.</div>
+        </article>
+
+        <article class="panel full-width">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Últimas escuchas</p>
+              <h2>Historial inteligente</h2>
+            </div>
+            <button id="clearHistoryBtn" class="ghost-btn" type="button" aria-label="Vaciar historial">Vaciar</button>
+          </div>
+          <div id="historyList" class="list-stack empty-state">Aún no hay historial.</div>
+        </article>
+      </section>
+
+      <section class="settings panel" id="studio">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Studio</p>
+            <h2>Skins, sleep timer, backup y modo focus</h2>
+          </div>
+          <button id="focusBtn" class="secondary-btn" type="button" aria-pressed="false">Modo focus</button>
+        </div>
+
+        <div class="settings-grid">
+          <label>Skin
+            <select id="themeSelect">
+              <option value="gold">Gold</option>
+              <option value="obsidian">Obsidian</option>
+              <option value="oled">OLED Black</option>
+              <option value="terminal">Terminal</option>
+              <option value="matrix">Matrix</option>
+              <option value="synthwave">Synthwave</option>
+              <option value="nord">Nord</option>
+              <option value="midnight">Midnight Blue</option>
+              <option value="carbon">Carbon Fiber</option>
+              <option value="carpenter">Carpenter 1987</option>
+              <option value="crimson">Crimson 404</option>
+              <option value="universo">Universo 404</option>
+            </select>
+          </label>
+          <label>Apagado automático
+            <select id="sleepSelect">
+              <option value="0">Desactivado</option>
+              <option value="10">10 minutos</option>
+              <option value="15">15 minutos</option>
+              <option value="30">30 minutos</option>
+              <option value="60">60 minutos</option>
+              <option value="90">90 minutos</option>
+              <option value="120">120 minutos</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input id="fadeSleep" type="checkbox" /> Bajar volumen al apagar
+          </label>
+          <button id="installBtn" class="secondary-btn" type="button" hidden>Instalar app</button>
+        </div>
+
+        <div class="skin-grid" aria-label="Selector rápido de skins">
+          <button data-theme-pick="gold" type="button" aria-pressed="true">Gold</button>
+          <button data-theme-pick="obsidian" type="button" aria-pressed="false">Obsidian</button>
+          <button data-theme-pick="oled" type="button" aria-pressed="false">OLED</button>
+          <button data-theme-pick="terminal" type="button" aria-pressed="false">Terminal</button>
+          <button data-theme-pick="matrix" type="button" aria-pressed="false">Matrix</button>
+          <button data-theme-pick="synthwave" type="button" aria-pressed="false">Synthwave</button>
+          <button data-theme-pick="nord" type="button" aria-pressed="false">Nord</button>
+          <button data-theme-pick="midnight" type="button" aria-pressed="false">Midnight</button>
+          <button data-theme-pick="carbon" type="button" aria-pressed="false">Carbon</button>
+          <button data-theme-pick="carpenter" type="button" aria-pressed="false">Carpenter</button>
+          <button data-theme-pick="crimson" type="button" aria-pressed="false">Crimson</button>
+          <button data-theme-pick="universo" type="button" aria-pressed="false">Universo 404</button>
+        </div>
+
+        <div class="toolbox">
+          <button id="exportBtn" class="ghost-btn" type="button">Exportar backup JSON</button>
+          <button id="importBtn" class="ghost-btn" type="button">Importar backup</button>
+          <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json" />
+          <button id="resetAllBtn" class="danger-btn" type="button">Reset total</button>
+        </div>
+      </section>
+
+      <section class="panel help" id="help">
+        <p class="eyebrow">Ayuda rápida</p>
+        <h2>Uso básico y atajos</h2>
+        <p>Busca una emisora por país, género o palabra clave. La búsqueda filtra listas y formatos problemáticos, prioriza HTTPS/MP3 y, si una emisora falla, intenta una alternativa compatible. Todo lo personal se guarda solo en tu navegador.</p>
+        <div class="help-grid">
+          <article>
+            <strong>Atajos</strong>
+            <p><kbd>Espacio</kbd> reproducir/pausar · <kbd>F</kbd> favorito · <kbd>N</kbd> aleatoria · <kbd>/</kbd> buscar · <kbd>M</kbd> silenciar.</p>
+          </article>
+          <article>
+            <strong>Privacidad</strong>
+            <p>Favoritos, cola, historial y ajustes usan localStorage. No hay backend propio ni subida de datos personales.</p>
+          </article>
+          <article>
+            <strong>GitHub Pages</strong>
+            <p>Sube todos los archivos a la raíz del repo y publica desde la rama principal. No necesita build, Node ni servidor.</p>
+          </article>
+        </div>
+        <details>
+          <summary>¿Por qué algunas emisoras no suenan?</summary>
+          <p>La app usa streams públicos externos. Algunas radios publican listas .m3u/.pls, usan HTTP, formatos raros o están bloqueadas por redes corporativas. Esta versión filtra esos casos, prioriza emisoras HTTPS/MP3 y prueba varias alternativas compatibles cuando el navegador rechaza un stream.</p>
+        </details>
+        <details>
+          <summary>¿Funciona offline?</summary>
+          <p>La interfaz puede abrirse offline como PWA, pero las radios necesitan conexión porque son streams externos.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <aside id="miniPlayer" class="mini-player" aria-label="Minirreproductor" hidden>
+    <button id="miniPlayBtn" class="round-btn small" type="button" aria-label="Reproducir o pausar">▶</button>
+    <div>
+      <strong id="miniName">404 Radio Studio</strong>
+      <small id="miniMeta">Sin emisora activa</small>
+    </div>
+    <input id="miniVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen minirreproductor" />
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

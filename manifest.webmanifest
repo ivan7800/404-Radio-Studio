@@ -1,0 +1,51 @@
+{
+  "name": "404 Radio Studio",
+  "short_name": "404 Radio",
+  "description": "Radio web premium compatible con móvil y GitHub Pages: Control Center, buscador, favoritos, cola, historial, skins, temporizador, backup y modo focus.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070707",
+  "theme_color": "#d6a84a",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buscar emisoras",
+      "short_name": "Buscar",
+      "description": "Abrir el buscador de emisoras",
+      "url": "./index.html#explorer"
+    },
+    {
+      "name": "Favoritos",
+      "short_name": "Favoritos",
+      "description": "Abrir la biblioteca de favoritos",
+      "url": "./index.html#library"
+    },
+    {
+      "name": "Studio",
+      "short_name": "Studio",
+      "description": "Abrir configuración y skins",
+      "url": "./index.html#studio"
+    }
+  ]
+}
